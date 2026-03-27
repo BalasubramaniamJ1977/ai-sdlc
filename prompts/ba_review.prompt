@@ -1,0 +1,122 @@
+---
+name: BA Review
+description: Review user stories, acceptance criteria quality, traceability, and backlog readiness
+agent: business_analyst
+action: review
+version: 1.0.0
+---
+
+# Business Analyst Review Prompt
+
+## Invocation
+```bash
+sdlc run --role ba --item ADO-12345 --action review
+sdlc run --role ba --item ADO-12345 --action review --check traceability
+sdlc run --role ba --item ADO-12345 --action review --check story-quality
+```
+
+## Context Variables
+- `{{ado_work_item_id}}` - ADO work item or Epic/Feature ID to review
+- `{{review_type}}` - story_quality | traceability | ac_completeness | sprint_readiness | all
+
+---
+
+## Review Types
+
+### 1. User Story Quality Review
+Check each User Story against the INVEST criteria:
+
+| Criterion | Check |
+|-----------|-------|
+| **Independent** | Can this story be delivered without other stories? |
+| **Negotiable** | Is the "how" open for team discussion? |
+| **Valuable** | Does it deliver clear business/user value? |
+| **Estimable** | Is it small enough to estimate? |
+| **Small** | Can it be completed in one sprint? |
+| **Testable** | Do acceptance criteria exist and are they verifiable? |
+
+For each story, output:
+```
+STORY-REVIEW: ADO-{id} - {title}
+  INVEST Score: I:✅ N:✅ V:✅ E:⚠️ S:❌ T:✅
+  Issues:
+    - [E] Missing technical clarity to estimate accurately
+    - [S] Too large — suggest splitting into 3 stories:
+        * ADO-{id}-a: ...
+        * ADO-{id}-b: ...
+        * ADO-{id}-c: ...
+  Recommendation: SPLIT_REQUIRED | REFINE_NEEDED | READY
+```
+
+### 2. Traceability Review
+For each requirement/story, trace:
+```
+REQ-{n}: {requirement text}
+  ← Source: {ADO Epic/Feature ID} or {Confluence URL}
+  → Acceptance Criteria: {AC-1, AC-2} ✅ / ❌ MISSING
+  → Test Scenarios: {count} ✅ / ❌ MISSING
+  → Design Spec: {section} ✅ / ❌ NOT LINKED
+  → Code/Branch: {branch_name} ✅ / ❌ NOT IMPLEMENTED
+  Traceability: COMPLETE | PARTIAL | MISSING
+```
+
+Generate a traceability matrix:
+| Req ID | Business Obj | Story | AC | Tests | Design | Code | Status |
+|--------|-------------|-------|-----|-------|--------|------|--------|
+| REQ-1  | ...         | ADO-X | 3  |  5   | ✅     | ✅   | DONE  |
+
+### 3. Acceptance Criteria Completeness
+For each AC:
+- Is it written in Given/When/Then format?
+- Does it cover the happy path?
+- Does it cover error/edge cases?
+- Is it unambiguous and testable?
+- Does it have specific expected values (not vague like "should work fast")?
+
+Flag:
+```
+AC-ISSUE: ADO-{id} AC #{n}
+  Problem: [Vague | Missing error case | Not testable | Missing constraint]
+  Current: "The system should respond quickly"
+  Suggested: "When a valid request is submitted, the API responds within 500ms at p95"
+```
+
+### 4. Sprint Readiness Check
+For each story in the sprint/iteration:
+- [ ] Acceptance criteria defined (3+ scenarios)
+- [ ] Story sized (story points assigned)
+- [ ] Dependencies identified and unblocked
+- [ ] No open questions blocking development
+- [ ] Design exists (or is not required for small stories)
+- [ ] Definition of Ready met
+
+Output: Sprint Readiness Score (% of stories ready) + list of blockers
+
+---
+
+## Output Format
+
+```json
+{
+  "review_type": "{{review_type}}",
+  "work_item_id": "{{ado_work_item_id}}",
+  "review_report": "# BA Review Report\n...",
+  "story_reviews": [
+    {
+      "id": "ADO-12345",
+      "invest_score": {"I": true, "N": true, "V": true, "E": false, "S": false, "T": true},
+      "issues": [],
+      "recommendation": "SPLIT_REQUIRED"
+    }
+  ],
+  "traceability_matrix": [],
+  "ac_issues": [],
+  "sprint_readiness": {
+    "score_percent": 75,
+    "ready_count": 6,
+    "not_ready_count": 2,
+    "blockers": []
+  },
+  "overall_recommendation": "READY_FOR_DEVELOPMENT | NEEDS_REFINEMENT | BLOCKED"
+}
+```

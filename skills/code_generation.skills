@@ -1,0 +1,75 @@
+{
+  "skills_set": "Code Generation",
+  "version": "1.0.0",
+  "description": "Claude-powered code generation and modification skills",
+  "executor": "claude-sonnet-4-6",
+
+  "tools": [
+    {
+      "name": "codegen_implement_feature",
+      "description": "Implement a feature based on design spec and existing code patterns",
+      "parameters": {
+        "design_spec": { "type": "string", "required": true },
+        "existing_code_context": { "type": "string", "required": true },
+        "file_path": { "type": "string", "required": true },
+        "language": { "type": "string" }
+      },
+      "returns": {
+        "modified_content": "string",
+        "changes_description": "string"
+      }
+    },
+    {
+      "name": "codegen_write_tests",
+      "description": "Generate test code for a given implementation",
+      "parameters": {
+        "implementation_code": { "type": "string", "required": true },
+        "acceptance_criteria": { "type": "string" },
+        "existing_test_patterns": { "type": "string" },
+        "test_framework": { "type": "string" }
+      },
+      "returns": {
+        "test_code": "string",
+        "test_descriptions": "array of test names and what they test"
+      }
+    },
+    {
+      "name": "codegen_add_endpoint",
+      "description": "Add a REST API endpoint to an existing router/controller",
+      "parameters": {
+        "existing_router_code": { "type": "string", "required": true },
+        "endpoint_spec": { "type": "object", "required": true },
+        "framework": { "type": "string", "required": true }
+      },
+      "returns": {
+        "modified_router_code": "string"
+      }
+    },
+    {
+      "name": "codegen_create_data_model",
+      "description": "Create a data model/schema class from a JSON Schema definition",
+      "parameters": {
+        "json_schema": { "type": "object", "required": true },
+        "language": { "type": "string", "required": true },
+        "orm_type": { "type": "string", "description": "ORM to use (sqlalchemy, typeorm, etc.)" }
+      },
+      "returns": {
+        "model_code": "string",
+        "migration_code": "string"
+      }
+    },
+    {
+      "name": "codegen_refactor",
+      "description": "Refactor existing code to follow a new pattern or design",
+      "parameters": {
+        "existing_code": { "type": "string", "required": true },
+        "refactoring_instruction": { "type": "string", "required": true },
+        "preserve_behavior": { "type": "boolean", "default": true }
+      },
+      "returns": {
+        "refactored_code": "string",
+        "changes_summary": "string"
+      }
+    }
+  ]
+}

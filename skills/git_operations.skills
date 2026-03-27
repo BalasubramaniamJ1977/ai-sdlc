@@ -1,0 +1,138 @@
+{
+  "skills_set": "Git Repository Operations",
+  "version": "1.0.0",
+  "description": "Tools for Git operations: branch management, file reading, commits, and PR creation",
+  "executor": "gpt-4.1-mini",
+
+  "tools": [
+    {
+      "name": "git_list_files",
+      "description": "List files in the repository with optional pattern filtering",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "pattern": { "type": "string", "description": "Glob pattern, e.g. '**/*.py'" },
+        "exclude_patterns": { "type": "array", "description": "Patterns to exclude" }
+      },
+      "returns": {
+        "files": "array of file paths"
+      }
+    },
+    {
+      "name": "git_read_file",
+      "description": "Read the content of a file at a given path or branch",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "file_path": { "type": "string", "required": true },
+        "branch": { "type": "string", "description": "Branch to read from (default: current)" }
+      },
+      "returns": {
+        "content": "string",
+        "encoding": "string",
+        "size": "integer"
+      }
+    },
+    {
+      "name": "git_create_branch",
+      "description": "Create a new feature branch from the default branch",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "branch_name": { "type": "string", "required": true, "description": "feature/ADO-{id}-{slug}" },
+        "base_branch": { "type": "string", "default": "main" }
+      },
+      "returns": {
+        "branch_name": "string",
+        "base_commit": "string",
+        "success": "boolean"
+      }
+    },
+    {
+      "name": "git_commit_files",
+      "description": "Write multiple files and create a commit on a branch",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "branch_name": { "type": "string", "required": true },
+        "files": {
+          "type": "array",
+          "items": {
+            "path": "string",
+            "content": "string",
+            "action": "create|modify|delete"
+          },
+          "required": true
+        },
+        "commit_message": { "type": "string", "required": true }
+      },
+      "returns": {
+        "commit_hash": "string",
+        "files_changed": "integer",
+        "success": "boolean"
+      }
+    },
+    {
+      "name": "git_push_branch",
+      "description": "Push a local branch to remote",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "branch_name": { "type": "string", "required": true },
+        "force": { "type": "boolean", "default": false }
+      }
+    },
+    {
+      "name": "git_diff_files",
+      "description": "Get diff of changes on a branch vs base branch",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "branch_name": { "type": "string", "required": true },
+        "base_branch": { "type": "string", "default": "main" }
+      },
+      "returns": {
+        "diff": "string",
+        "changed_files": "array",
+        "stats": {
+          "files_changed": "integer",
+          "insertions": "integer",
+          "deletions": "integer"
+        }
+      }
+    },
+    {
+      "name": "git_create_pr",
+      "description": "Create a Pull Request (GitHub or Azure Repos)",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "title": { "type": "string", "required": true },
+        "description": { "type": "string", "required": true },
+        "source_branch": { "type": "string", "required": true },
+        "target_branch": { "type": "string", "default": "main" },
+        "reviewers": { "type": "array" },
+        "draft": { "type": "boolean", "default": false },
+        "labels": { "type": "array" }
+      },
+      "returns": {
+        "pr_id": "integer",
+        "pr_url": "string",
+        "status": "string"
+      }
+    },
+    {
+      "name": "pr_add_comment",
+      "description": "Add a review comment to a PR",
+      "parameters": {
+        "pr_id": { "type": "integer", "required": true },
+        "comment": { "type": "string", "required": true },
+        "file_path": { "type": "string", "description": "File to comment on" },
+        "line": { "type": "integer", "description": "Line number for inline comment" }
+      }
+    },
+    {
+      "name": "pr_get_files",
+      "description": "Get list of files changed in a PR",
+      "parameters": {
+        "pr_id": { "type": "integer", "required": true }
+      },
+      "returns": {
+        "files": "array of {path, status, additions, deletions}"
+      }
+    }
+  ]
+}

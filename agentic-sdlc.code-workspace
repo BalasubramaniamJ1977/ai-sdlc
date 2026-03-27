@@ -1,0 +1,53 @@
+{
+  "folders": [
+    {
+      "name": "🏭 Agentic SDLC",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.associations": {
+      "*.agent": "json",
+      "*.skills": "json",
+      "*.prompt": "markdown",
+      "*.instructions": "yaml"
+    },
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.patterns": {
+      "*.agent": "${capture}.instructions",
+      ".env.example": ".env"
+    },
+    "workbench.tree.indent": 16,
+    "editor.wordWrap": "on"
+  },
+  "extensions": {
+    "recommendations": [
+      "github.copilot",
+      "github.copilot-chat",
+      "redhat.vscode-yaml",
+      "42crunch.vscode-openapi",
+      "yzhang.markdown-all-in-one",
+      "eamodio.gitlens"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "📋 Quick Reference: All Agent Commands",
+        "type": "shell",
+        "command": "echo '\\n=== AGENTIC SDLC QUICK REFERENCE ===\\n\\nBA Role:\\n  /ba ADO-{id}              - Requirements + BDD scenarios\\n  /ba-review ADO-{id}       - Story quality + traceability\\n\\nArchitect Role:\\n  /design ADO-{id}          - Technical design spec\\n  /design-review ADO-{id}   - Design peer review\\n\\nDeveloper Role:\\n  /dev ADO-{id}             - Implement feature\\n  /code-review ADO-{id}     - Code review\\n\\nQA Role:\\n  /test ADO-{id}            - Generate tests\\n  /qa-review ADO-{id}       - Full QA gate\\n\\nSecurity Role:\\n  /security ADO-{id}        - OWASP scan + threats\\n\\nSRE Role:\\n  /sre ADO-{id}             - Change impact + runbook\\n\\nDevOps Role:\\n  /devops ADO-{id}          - Create PR + trigger CI\\n\\nTech Writer:\\n  /tech-writer ADO-{id}     - Generate docs\\n\\nPM / Scrum Master:\\n  /pm ADO-{id}              - Decompose/report/DoD\\n'",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "new",
+          "clear": true
+        }
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": []
+  }
+}

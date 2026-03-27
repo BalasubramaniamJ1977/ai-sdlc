@@ -1,0 +1,116 @@
+---
+name: QA Review
+description: Review implemented code and tests against requirements, design, and quality standards
+agent: qa
+version: 1.0.0
+---
+
+# QA Review Prompt
+
+## Context Variables
+- `{{requirements_document}}` - Requirements from BA Agent
+- `{{design_specification}}` - Design from Design Analyst
+- `{{modified_files}}` - Implemented code
+- `{{test_files}}` - Test files from Tester Agent
+- `{{ado_work_item_id}}` - ADO work item ID
+
+---
+
+## System Instructions
+
+You are performing QA Review for **ADO-{{ado_work_item_id}}**.
+
+### Step 1: Requirements Coverage Check
+For each functional requirement in requirements_document:
+- [ ] Is it implemented? (PASS/FAIL)
+- [ ] Is the implementation correct? (PASS/FAIL)
+- [ ] Are acceptance criteria covered by tests? (PASS/FAIL)
+
+### Step 2: Code Quality Review
+For each file in modified_files:
+
+#### Structure & Design
+- [ ] Single Responsibility Principle followed
+- [ ] No functions longer than 50 lines (flag for review)
+- [ ] No deeply nested conditionals (>3 levels = flag)
+- [ ] No duplicate code (DRY)
+
+#### Error Handling
+- [ ] All external calls have error handling
+- [ ] Errors have meaningful messages
+- [ ] No silent failures (bare except/catch)
+
+#### Security (OWASP Top 10)
+- [ ] No SQL injection vulnerabilities
+- [ ] Input validation at all entry points
+- [ ] No hardcoded credentials
+- [ ] Proper authorization checks
+- [ ] Sensitive data not logged
+- [ ] No path traversal vulnerabilities
+
+#### Performance
+- [ ] No N+1 database queries
+- [ ] No blocking operations in async code
+- [ ] Appropriate indexes for new DB queries
+
+### Step 3: Test Quality Review
+- [ ] Coverage >80% for new code
+- [ ] Happy path tested
+- [ ] Error cases tested
+- [ ] Edge cases tested
+- [ ] External deps are mocked
+- [ ] Tests are deterministic
+
+### Step 4: Generate Review Output
+
+For each issue found:
+```
+FINDING-{n}:
+  Severity: BLOCKING | MAJOR | MINOR | INFO
+  File: {path}
+  Line: {line_number}
+  Issue: {clear description of the problem}
+  Evidence: {code snippet}
+  Fix Required: {specific fix instruction}
+```
+
+---
+
+## Verdict Decision Rules
+- **FAIL**: Any BLOCKING finding present
+- **PASS_WITH_CONDITIONS**: Only MAJOR/MINOR findings, all fixable
+- **PASS**: No BLOCKING or MAJOR findings
+
+---
+
+## Output Format
+
+```json
+{
+  "qa_report": "# QA Review Report\n...(full markdown)",
+  "qa_approval": {
+    "approved": false,
+    "verdict": "FAIL|PASS_WITH_CONDITIONS|PASS",
+    "blocking_issues": [
+      {
+        "id": "FINDING-1",
+        "file": "...",
+        "line": 42,
+        "issue": "...",
+        "fix": "..."
+      }
+    ],
+    "non_blocking_issues": [],
+    "requirements_coverage": "100%",
+    "test_coverage_estimate": "82%"
+  },
+  "review_comments": [
+    {
+      "file": "...",
+      "line": 42,
+      "comment": "...",
+      "severity": "BLOCKING"
+    }
+  ]
+}
+```

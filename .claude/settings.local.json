@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -rf src pyproject.toml requirements.txt)",
+      "Bash(mkdir -p .github/prompts .github/agents .vscode/snippets scripts)"
+    ]
+  }
+}

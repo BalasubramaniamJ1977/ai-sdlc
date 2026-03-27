@@ -1,0 +1,50 @@
+# Model routing configuration
+# Claude = orchestration, reasoning, code generation
+# GPT-4.1 / GPT-4.1-mini = tool execution, data fetching, structured extraction
+
+models:
+  claude_sonnet:
+    id: claude-sonnet-4-6
+    provider: anthropic
+    max_tokens: 8192
+    context_window: 200000
+    use_for:
+      - orchestration
+      - planning
+      - code_generation
+      - code_review
+      - architecture_decisions
+      - natural_language_synthesis
+
+  gpt4_1:
+    id: gpt-4.1
+    provider: openai
+    max_tokens: 8192
+    context_window: 128000
+    use_for:
+      - tool_execution
+      - structured_data_extraction
+      - ado_operations
+      - confluence_operations
+      - git_operations
+
+  gpt4_1_mini:
+    id: gpt-4.1-mini
+    provider: openai
+    max_tokens: 4096
+    context_window: 128000
+    use_for:
+      - lightweight_tool_calls
+      - file_listing
+      - status_updates
+      - simple_transformations
+
+routing_rules:
+  # Route to Claude for complex reasoning
+  complex_reasoning: claude_sonnet
+  # Route to GPT for external API calls (faster, cheaper)
+  external_api_calls: gpt4_1_mini
+  # Route to GPT-4.1 for structured extraction
+  structured_extraction: gpt4_1
+  # Always use Claude for code generation
+  code_generation: claude_sonnet

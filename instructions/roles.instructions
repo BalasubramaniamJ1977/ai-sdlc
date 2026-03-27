@@ -1,0 +1,143 @@
+---
+version: 1.0.0
+applies_to: role_routing
+---
+
+# Role-Based Agent Routing
+
+## How It Works
+
+Any team member can invoke the SDLC agent system with a minimal command:
+```
+sdlc run --role <role> --item ADO-<id> [--extras <flags>]
+```
+
+The system routes to the appropriate agent(s) based on job role.
+
+---
+
+## Role Definitions
+
+### Business Analyst (BA)
+```bash
+sdlc run --role ba --item ADO-12345
+sdlc run --role ba --item ADO-12345 --confluence https://... --solution-intent https://...
+```
+**What happens**: BA Agent fetches work item, reads Confluence docs, produces
+requirements document + BDD acceptance criteria.
+**Output**: `requirements.md`, `acceptance_criteria.feature`, ADO work item updated.
+
+---
+
+### Solutions Architect (SA) / Technical Lead
+```bash
+sdlc run --role architect --item ADO-12345
+sdlc run --role architect --item ADO-12345 --repo /path/to/repo
+```
+**What happens**: Design Analyst Agent analyzes requirements + existing codebase,
+produces technical design spec, API contracts, data models.
+**Output**: `design_spec.md`, `api_contract.yaml`, `data_models.json`, ADR.
+
+---
+
+### Developer
+```bash
+sdlc run --role dev --item ADO-12345
+sdlc run --role dev --item ADO-12345 --repo /path/to/repo
+```
+**What happens**: Developer Agent reads design spec + existing code, creates branch,
+implements changes, commits code.
+**Output**: Feature branch + commits, implementation notes.
+
+---
+
+### QA Engineer
+```bash
+sdlc run --role qa --item ADO-12345
+sdlc run --role qa --item ADO-12345 --branch feature/ADO-12345-...
+```
+**What happens**: Tester Agent generates tests; QA Agent reviews code + tests
+against requirements and design.
+**Output**: Test files, QA review report, approval status.
+
+---
+
+### SRE / Platform Engineer
+```bash
+sdlc run --role sre --item ADO-12345
+sdlc run --role sre --item ADO-12345 --branch feature/ADO-12345-...
+```
+**What happens**: SRE Agent analyzes change impact, dependency blast radius,
+SLO risks, observability gaps.
+**Output**: Change impact report, risk score, deployment runbook.
+
+---
+
+### Security Engineer (AppSec)
+```bash
+sdlc run --role security --item ADO-12345
+sdlc run --role security --item ADO-12345 --branch feature/ADO-12345-...
+```
+**What happens**: Security Agent scans code for OWASP Top 10 vulnerabilities,
+hardcoded secrets, insecure patterns.
+**Output**: Security review report, vulnerability findings, remediation guidance.
+
+---
+
+### Release Manager / DevOps
+```bash
+sdlc run --role devops --item ADO-12345 --branch feature/ADO-12345-...
+```
+**What happens**: DevOps Agent verifies QA+Security approval, creates PR,
+triggers CI pipeline, updates ADO status.
+**Output**: PR URL, pipeline run status, ADO state transition.
+
+---
+
+### Technical Writer
+```bash
+sdlc run --role tech-writer --item ADO-12345 --doc-type api
+sdlc run --role tech-writer --item ADO-12345 --doc-type confluence
+```
+**What happens**: Tech Writer Agent generates documentation from implementation
+and design spec.
+**Output**: API docs, README updates, Confluence page draft.
+
+---
+
+### Scrum Master / Product Manager
+```bash
+sdlc run --role pm --item ADO-12345 --action decompose
+sdlc run --role pm --item ADO-12345 --action status-report
+sdlc run --role pm --item ADO-12345 --action risk-report
+```
+**What happens**: PM Agent decomposes epics, generates status reports, maps dependencies.
+**Output**: Decomposed user stories, sprint report, risk summary.
+
+---
+
+## Full Pipeline (Orchestrated)
+```bash
+sdlc pipeline --item ADO-12345 --repo /path/to/repo
+```
+**What happens**: Full SDLC pipeline: BA → Design → Dev → Test → QA → Security → SRE → DevOps.
+Each stage feeds into the next automatically.
+**Requires**: All agents configured with valid API keys + ADO/Confluence access.
+
+---
+
+## Quick Aliases
+```bash
+# These aliases work in the VS Code terminal task panel
+sdlc ba ADO-12345           # Business Analysis
+sdlc design ADO-12345       # Technical Design
+sdlc dev ADO-12345          # Development
+sdlc test ADO-12345         # Testing
+sdlc qa-review ADO-12345    # QA Review
+sdlc sre ADO-12345          # SRE / Change Impact
+sdlc sec ADO-12345          # Security Review
+sdlc pr ADO-12345           # Create PR (DevOps)
+sdlc docs ADO-12345         # Documentation
+sdlc pm ADO-12345           # PM / Scrum tools
+sdlc full ADO-12345         # Full pipeline
+```

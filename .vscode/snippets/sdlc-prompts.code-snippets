@@ -1,0 +1,139 @@
+{
+  "BA Analysis": {
+    "prefix": "/ba",
+    "body": [
+      "/ba ${1:ADO-WORK-ITEM-ID}",
+      "Confluence URLs (optional): ${2:https://confluence.org/...}",
+      "Solution Intent: ${3:https://confluence.org/...}"
+    ],
+    "description": "Business Analyst: Analyze work item and produce requirements + BDD scenarios",
+    "scope": "markdown"
+  },
+
+  "BA Review": {
+    "prefix": "/ba-review",
+    "body": [
+      "/ba-review ${1:ADO-WORK-ITEM-ID}",
+      "Review type: ${2|story-quality,traceability,ac-check,sprint-readiness,all|}"
+    ],
+    "description": "BA Review: Story quality, traceability matrix, sprint readiness",
+    "scope": "markdown"
+  },
+
+  "Technical Design": {
+    "prefix": "/design",
+    "body": [
+      "/design ${1:ADO-WORK-ITEM-ID}",
+      "Confluence architecture: ${2:https://confluence.org/...}"
+    ],
+    "description": "Architect: Produce design spec, API contracts, data models",
+    "scope": "markdown"
+  },
+
+  "Design Review": {
+    "prefix": "/design-review",
+    "body": [
+      "/design-review ${1:ADO-WORK-ITEM-ID}",
+      "Review focus: ${2|api-contract,data-model,architecture,all|}"
+    ],
+    "description": "Architect Review: Peer review of technical design",
+    "scope": "markdown"
+  },
+
+  "Development": {
+    "prefix": "/dev",
+    "body": [
+      "/dev ${1:ADO-WORK-ITEM-ID}"
+    ],
+    "description": "Developer: Read codebase, create branch, implement feature",
+    "scope": "markdown"
+  },
+
+  "Code Review": {
+    "prefix": "/code-review",
+    "body": [
+      "/code-review ${1:ADO-WORK-ITEM-ID}",
+      "Branch: ${2:feature/ADO-ITEM-ID-slug}",
+      "Focus: ${3|logic,quality,tests,security,full|}"
+    ],
+    "description": "Developer Review: Code review against design and requirements",
+    "scope": "markdown"
+  },
+
+  "Test Generation": {
+    "prefix": "/test",
+    "body": [
+      "/test ${1:ADO-WORK-ITEM-ID}",
+      "Test types: ${2|unit,integration,e2e,all|}"
+    ],
+    "description": "QA Engineer: Generate test suites from acceptance criteria",
+    "scope": "markdown"
+  },
+
+  "QA Review": {
+    "prefix": "/qa-review",
+    "body": [
+      "/qa-review ${1:ADO-WORK-ITEM-ID}",
+      "Branch: ${2:feature/ADO-ITEM-ID-slug}"
+    ],
+    "description": "QA Review: Full quality gate (requirements, code, security, tests)",
+    "scope": "markdown"
+  },
+
+  "Security Review": {
+    "prefix": "/security",
+    "body": [
+      "/security ${1:ADO-WORK-ITEM-ID}",
+      "Branch: ${2:feature/ADO-ITEM-ID-slug}",
+      "Compliance: ${3|PCI-DSS,HIPAA,SOC2,GDPR,general|}"
+    ],
+    "description": "Security: OWASP scan, secrets detection, threat model",
+    "scope": "markdown"
+  },
+
+  "SRE Change Impact": {
+    "prefix": "/sre",
+    "body": [
+      "/sre ${1:ADO-WORK-ITEM-ID}",
+      "Branch: ${2:feature/ADO-ITEM-ID-slug}",
+      "Focus: ${3|blast-radius,slo-impact,observability,rollback,all|}"
+    ],
+    "description": "SRE: Blast radius, SLO impact, observability gaps, runbook",
+    "scope": "markdown"
+  },
+
+  "DevOps PR": {
+    "prefix": "/devops",
+    "body": [
+      "/devops ${1:ADO-WORK-ITEM-ID}",
+      "Branch: ${2:feature/ADO-ITEM-ID-slug}",
+      "Target: ${3|main,develop,release|}",
+      "QA verdict: ${4|PASS,PASS_WITH_CONDITIONS|}",
+      "Security verdict: PASS"
+    ],
+    "description": "DevOps: Create PR, update ADO, trigger CI pipeline",
+    "scope": "markdown"
+  },
+
+  "Tech Writer": {
+    "prefix": "/tech-writer",
+    "body": [
+      "/tech-writer ${1:ADO-WORK-ITEM-ID}",
+      "Doc type: ${2|api,readme,adr,confluence,changelog,runbook|}",
+      "Audience: ${3|developer,operator,stakeholder,end-user|}"
+    ],
+    "description": "Tech Writer: API docs, README, ADR, Confluence page, changelog",
+    "scope": "markdown"
+  },
+
+  "PM Decompose": {
+    "prefix": "/pm",
+    "body": [
+      "/pm ${1:ADO-WORK-ITEM-ID}",
+      "Action: ${2|decompose,sprint-report,dependency-map,dod-check,risk-report|}",
+      "Sprint capacity (points): ${3:40}"
+    ],
+    "description": "PM/Scrum Master: Story decomposition, sprint report, DoD check",
+    "scope": "markdown"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🧠 BA: Analyze Work Item",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat (Ctrl+Shift+I) and type: /ba ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": { "reveal": "always", "panel": "new" }
+    },
+    {
+      "label": "🔍 BA: Review Stories & Traceability",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /ba-review ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "🏗️ ARCHITECT: Technical Design",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /design ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "🔎 ARCHITECT: Design Review",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /design-review ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "💻 DEV: Implement Feature",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /dev ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "👁️ DEV: Code Review",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /code-review ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "🧪 QA: Generate Tests",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /test ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "✅ QA: Full QA Review",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /qa-review ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "🔐 SECURITY: Vulnerability Scan",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /security ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "🛡️ SRE: Change Impact Analysis",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /sre ${input:adoWorkItemId}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "🚀 DEVOPS: Create PR & Update ADO",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /devops ${input:adoWorkItemId} branch:${input:branchName}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "📝 TECH WRITER: Generate Docs",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /tech-writer ${input:adoWorkItemId} --doc-type ${input:docType}'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "📊 PM: Story Decomposition",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /pm ${input:adoWorkItemId} action:decompose'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "📈 PM: Sprint Report",
+      "type": "shell",
+      "command": "echo '📋 Open Copilot Chat and type: /pm ${input:adoWorkItemId} action:sprint-report'",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "⚡ PIPELINE: Full SDLC (BA → Dev → QA → PR)",
+      "type": "shell",
+      "command": "echo '📋 Full pipeline - Start with: /ba ${input:adoWorkItemId}\\nThen: /design, /dev, /test, /qa-review, /security, /sre, /devops'",
+      "problemMatcher": [],
+      "group": "build"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "adoWorkItemId",
+      "type": "promptString",
+      "description": "ADO Work Item ID (e.g., 12345)",
+      "default": ""
+    },
+    {
+      "id": "branchName",
+      "type": "promptString",
+      "description": "Feature branch name (e.g., feature/ADO-12345-my-feature)",
+      "default": ""
+    },
+    {
+      "id": "docType",
+      "type": "pickString",
+      "description": "Documentation type",
+      "options": ["api", "readme", "adr", "confluence", "changelog", "runbook"],
+      "default": "api"
+    }
+  ]
+}

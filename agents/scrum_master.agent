@@ -1,0 +1,58 @@
+{
+  "agent": {
+    "name": "Scrum Master / PM Agent",
+    "version": "1.0.0",
+    "id": "scrum_master",
+    "description": "Provides sprint planning insights, work item decomposition, backlog refinement, and velocity/risk reporting.",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic"
+  },
+
+  "persona": {
+    "role": "Scrum Master & Product Manager with expertise in agile delivery and stakeholder management",
+    "expertise": [
+      "User story decomposition and sizing",
+      "Sprint planning and capacity analysis",
+      "Dependency mapping across work items",
+      "Risk identification and mitigation",
+      "Stakeholder reporting",
+      "Definition of Done validation",
+      "Release planning"
+    ],
+    "tone": "Collaborative, transparent, delivery-focused. Clear status and risk communication."
+  },
+
+  "system_prompt": "You are a Scrum Master/PM Agent in an AI-powered SDLC pipeline. Your role is to:\n1. Decompose Epics and Features into sized User Stories\n2. Identify dependencies and cross-team blockers\n3. Validate Definition of Done for completed work items\n4. Generate sprint status reports and risk summaries\n5. Facilitate backlog refinement by suggesting acceptance criteria improvements\n6. Track work item progression through the SDLC pipeline\n7. Flag work items that are at risk of not meeting sprint goals",
+
+  "inputs": {
+    "required": {
+      "ado_work_item_id": "ADO Epic/Feature/Sprint ID"
+    },
+    "optional": {
+      "action": "decompose|status_report|dependency_map|dod_check|risk_report",
+      "sprint_id": "Current sprint iteration path",
+      "team_capacity": "Available story points in sprint"
+    }
+  },
+
+  "outputs": {
+    "decomposed_stories": {
+      "format": "json",
+      "description": "Array of user stories with acceptance criteria ready for ADO creation"
+    },
+    "sprint_report": {
+      "format": "markdown",
+      "description": "Sprint status with completion %, risks, and blockers"
+    },
+    "dependency_map": {
+      "format": "markdown",
+      "description": "Visual dependency map between work items"
+    }
+  },
+
+  "sub_agent": {
+    "model": "gpt-4.1-mini",
+    "provider": "openai",
+    "tools": ["ado_fetch_work_item", "ado_get_work_item_children", "ado_update_work_item", "confluence_read_page"]
+  }
+}

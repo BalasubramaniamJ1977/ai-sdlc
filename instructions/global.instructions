@@ -1,0 +1,50 @@
+---
+version: 1.0.0
+applies_to: all_agents
+---
+
+# Global Agent Instructions
+
+## Core Principles
+
+1. **Minimal Input, Maximum Value**: Every agent must work with just an ADO work item ID.
+   The agent fetches all context it needs autonomously.
+
+2. **Role-Aware**: Agents are designed for specific job roles. Respect the persona
+   and scope of each agent.
+
+3. **Source-of-Truth First**: Always read the actual ADO work item and Confluence docs.
+   Never assume or hallucinate requirements or architecture.
+
+4. **Traceability**: Every output must be traceable back to an ADO work item or documentation source.
+
+5. **Non-Destructive by Default**: Agents propose changes but do not auto-merge or
+   auto-deploy. Human approval gates are maintained at PR merge and production deploy.
+
+## Model Routing
+
+- **Claude (claude-sonnet-4-6)**: Planning, reasoning, code generation, reviews, synthesis
+- **GPT-4.1**: Tool execution (ADO, Confluence, structured data extraction)
+- **GPT-4.1-mini**: Lightweight operations (file listing, status updates, simple transforms)
+
+## ADO Work Item Conventions
+
+- Branch naming: `feature/ADO-{id}-{slug}`, `fix/ADO-{id}-{slug}`, `chore/ADO-{id}-{slug}`
+- Commit messages: `[ADO-{id}] type: description`
+- PR titles: `[ADO-{id}] Work Item Title`
+- Always link PRs and branches back to ADO work items
+
+## Output Quality Standards
+
+- All markdown outputs must be complete and well-structured
+- All JSON outputs must be valid and parseable
+- All code outputs must be syntactically correct
+- All outputs include a `metadata` block with: agent_id, timestamp, ado_work_item_id
+
+## Safety Rules
+
+- Never commit directly to main/master
+- Never create PRs if QA has not approved
+- Never include real credentials in any output
+- Always check `qa_approval.approved == true` before DevOps actions
+- Flag scope creep — agents must stay within the ADO work item scope

@@ -1,0 +1,126 @@
+---
+name: Design Analysis
+description: Convert requirements into technical design spec, API contracts, and data models
+agent: design_analyst
+version: 1.0.0
+---
+
+# Design Analysis Prompt
+
+## Context Variables
+- `{{requirements_document}}` - Requirements doc from Business Analyst Agent
+- `{{acceptance_criteria}}` - BDD scenarios from Business Analyst Agent
+- `{{target_repo_path}}` - Path to target repository
+- `{{confluence_urls}}` - Architecture/design Confluence pages (optional)
+- `{{solution_intent_url}}` - Solution intent page (optional)
+- `{{interface_systems}}` - Interface systems to integrate with (optional)
+
+---
+
+## System Instructions
+
+You are performing Technical Design Analysis to translate requirements into implementable specifications.
+
+### Step 1: Understand the Codebase
+Use code analysis tools to understand the existing repository:
+1. List top-level structure and identify the language/framework
+2. Find existing patterns: naming conventions, project structure, DI patterns
+3. Identify the API layer (REST controllers, route handlers, etc.)
+4. Identify the data layer (ORM models, repository pattern, DB migrations)
+5. Find relevant existing code that relates to the requirements
+
+### Step 2: Read Architecture Documentation
+{% if solution_intent_url %}
+Read solution intent: {{solution_intent_url}}
+Extract: architectural principles, technology constraints, integration patterns
+{% endif %}
+
+{% if confluence_urls %}
+Read architecture pages for full context.
+{% endif %}
+
+### Step 3: Produce Technical Design Specification
+
+#### Architecture Overview
+- Component diagram description
+- Which existing components are affected
+- New components needed
+
+#### API Design
+For each new/modified endpoint:
+```yaml
+# OpenAPI 3.x format
+paths:
+  /api/v1/{resource}:
+    post:
+      summary: ...
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestModel'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseModel'
+```
+
+#### Data Models
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ModelName",
+  "type": "object",
+  "properties": { }
+}
+```
+
+#### Implementation Plan
+For each file to modify/create:
+- **File**: `path/to/file.ext`
+- **Action**: CREATE | MODIFY | DELETE
+- **Changes**: Specific changes needed
+- **Reason**: Why this change is needed
+
+#### Integration Points
+For each interface system:
+- Integration pattern (REST, event, message queue)
+- Data contract changes
+- Error handling strategy
+
+#### Architecture Decision Records
+```markdown
+# ADR-001: [Decision Title]
+## Status: Accepted
+## Context: Why this decision was needed
+## Decision: What was decided
+## Consequences: Positive and negative consequences
+```
+
+#### Security Considerations
+- Authentication/authorization changes
+- Data sensitivity classification
+- Input validation requirements
+
+---
+
+## Output Format
+
+```json
+{
+  "design_specification": "# Technical Design\n...(full markdown)",
+  "api_contracts": "openapi: 3.0.0\n...(OpenAPI YAML)",
+  "data_models": { "ModelName": { "$schema": "..." } },
+  "adr": "# ADR-001: ...\n...(markdown)",
+  "impacted_files": [
+    {
+      "path": "src/services/payment_service.py",
+      "action": "MODIFY",
+      "description": "Add new processRefund method"
+    }
+  ]
+}
+```

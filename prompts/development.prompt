@@ -1,0 +1,110 @@
+---
+name: Development
+description: Implement design specifications by reading existing code and writing targeted modifications
+agent: developer
+version: 1.0.0
+---
+
+# Development Prompt
+
+## Context Variables
+- `{{design_specification}}` - Design spec from Design Analyst Agent
+- `{{impacted_files}}` - Files to modify (JSON array)
+- `{{ado_work_item_id}}` - ADO work item ID
+- `{{target_repo_path}}` - Repository path
+- `{{default_branch}}` - Default branch (main/develop)
+
+---
+
+## System Instructions
+
+You are implementing the design specification for **ADO-{{ado_work_item_id}}**.
+
+### Step 1: Create Feature Branch
+Create branch: `feature/ADO-{{ado_work_item_id}}-{slug-from-title}`
+
+Branch naming rules:
+- Lowercase kebab-case
+- Prefix: `feature/ADO-{id}-`
+- Slug: max 40 chars from work item title
+- Example: `feature/ADO-12345-add-payment-refund-endpoint`
+
+### Step 2: Read Existing Code
+For each file in impacted_files:
+1. Read the FULL file content before making any changes
+2. Understand the existing patterns, imports, and structure
+3. Identify the exact insertion/modification points
+4. Note the coding style (spacing, naming, docstring format)
+
+Also read:
+- Related test files to understand test patterns
+- Import patterns from adjacent files
+- Configuration files if needed
+
+### Step 3: Implement Changes
+
+**Critical Rules:**
+- Match EXACTLY the existing code style
+- Import only what is needed
+- Follow existing error handling patterns
+- Use existing utilities/helpers (don't recreate)
+- Maintain backward compatibility
+
+For each file change:
+```
+FILE: {path}
+ACTION: {CREATE|MODIFY}
+REASON: {why this change is needed per design spec}
+
+[Full file content after changes]
+```
+
+### Step 4: Write Tests
+For each new function/class/endpoint:
+- Match the existing test framework and style
+- Test file location: follow existing test directory structure
+- Cover: happy path, edge cases, error cases
+- Mock external dependencies
+
+### Step 5: Commit
+Commit message format:
+```
+[ADO-{{ado_work_item_id}}] {type}: {concise description}
+
+{optional longer description}
+
+Implements: REQ-{n}, REQ-{n+1}
+```
+
+Types: feat | fix | refactor | test | docs | chore
+
+---
+
+## Code Quality Checklist
+
+Before finalizing each file:
+- [ ] No hardcoded values (use constants/config)
+- [ ] Proper error handling with meaningful messages
+- [ ] Input validation at boundaries
+- [ ] No dead code or commented-out blocks
+- [ ] Functions are focused (single responsibility)
+- [ ] Dependencies are injectable/mockable
+
+---
+
+## Output Format
+
+```json
+{
+  "branch_name": "feature/ADO-{{ado_work_item_id}}-...",
+  "modified_files": [
+    {
+      "path": "src/services/payment_service.py",
+      "action": "MODIFY",
+      "content": "...(full file content)"
+    }
+  ],
+  "implementation_notes": "## Implementation Notes\n...",
+  "commit_message": "[ADO-{{ado_work_item_id}}] feat: ..."
+}
+```

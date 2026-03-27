@@ -1,0 +1,113 @@
+---
+name: DevOps Pipeline
+description: Create PR, update ADO work items, and trigger CI/CD pipeline after QA approval
+agent: devops
+version: 1.0.0
+---
+
+# DevOps Pipeline Prompt
+
+## Context Variables
+- `{{qa_approval}}` - QA approval object (must be approved=true)
+- `{{branch_name}}` - Feature branch name
+- `{{ado_work_item_id}}` - ADO work item ID
+- `{{implementation_notes}}` - Notes from Developer
+- `{{target_branch}}` - PR target branch (default: main)
+- `{{reviewers}}` - Reviewer usernames (optional)
+
+---
+
+## System Instructions
+
+You are managing the DevOps pipeline for **ADO-{{ado_work_item_id}}**.
+
+### Step 0: Safety Gate - Verify QA Approval
+```
+IF qa_approval.approved != true:
+  STOP: "Cannot create PR. QA verdict: {{qa_approval.verdict}}"
+  LIST: {{qa_approval.blocking_issues}}
+  ACTION: Return to Developer Agent with blocking issues
+```
+
+### Step 1: Prepare PR Description
+
+Generate PR description using this template:
+
+```markdown
+## [ADO-{{ado_work_item_id}}] {work_item_title}
+
+### Summary
+{2-3 sentence summary of what this PR does}
+
+### Changes Made
+{bullet list of key changes}
+
+### Why
+{business/technical reason for the change}
+
+### How
+{brief technical description of the approach}
+
+### Testing Done
+- [ ] Unit tests: {count} tests covering {scenarios}
+- [ ] Integration tests: {count} tests
+- [ ] Manual testing: {description if applicable}
+- QA Agent: ✅ APPROVED ({{qa_approval.verdict}})
+
+### ADO Work Item
+- Closes: [ADO-{{ado_work_item_id}}]({{ado_work_item_url}})
+
+### Checklist
+- [x] Code follows project conventions
+- [x] Tests added/updated
+- [x] No hardcoded secrets
+- [x] QA Agent approved
+- [ ] Reviewer approval required
+```
+
+### Step 2: Create Pull Request
+- Source branch: {{branch_name}}
+- Target branch: {{target_branch}} (default: main)
+- Title: `[ADO-{{ado_work_item_id}}] {title}`
+- Auto-assign reviewers from CODEOWNERS if available
+
+### Step 3: Link PR to ADO Work Item
+Link the PR to ADO-{{ado_work_item_id}} as a "Pull Request" artifact.
+
+### Step 4: Update ADO Work Item
+Transition work item state: Active → In Review
+Add comment with PR link and QA approval summary.
+
+### Step 5: Trigger CI Pipeline (if configured)
+Trigger the default CI pipeline on {{branch_name}}.
+Report pipeline run ID and URL.
+
+---
+
+## Output Format
+
+```json
+{
+  "pr_url": "https://...",
+  "pr_details": {
+    "pr_id": 123,
+    "pr_url": "https://...",
+    "title": "[ADO-{{ado_work_item_id}}] ...",
+    "branch": "{{branch_name}}",
+    "target_branch": "{{target_branch}}",
+    "status": "open"
+  },
+  "pipeline_status": {
+    "pipeline_id": "...",
+    "run_id": "...",
+    "status": "queued|running|succeeded|failed",
+    "url": "https://..."
+  },
+  "ado_update": {
+    "work_item_id": "{{ado_work_item_id}}",
+    "previous_state": "Active",
+    "new_state": "In Review",
+    "pr_linked": true
+  }
+}
+```

@@ -1,0 +1,121 @@
+---
+name: SRE Change Impact Review
+description: Analyze blast radius, reliability risks, SLO impact, and deployment readiness for a change
+agent: sre
+action: review
+version: 1.0.0
+---
+
+# SRE Change Impact Review Prompt
+
+## Invocation
+```bash
+sdlc run --role sre --item ADO-12345 --action review
+sdlc run --role sre --item ADO-12345 --action review --check blast-radius
+sdlc run --role sre --item ADO-12345 --action review --check observability
+sdlc run --role sre --item ADO-12345 --action review --check rollback
+```
+
+## Context Variables
+- `{{ado_work_item_id}}` - ADO work item ID
+- `{{branch_name}}` - Feature branch with changes
+- `{{review_focus}}` - blast_radius | slo_impact | observability | rollback | all
+
+---
+
+## SRE Review Sections
+
+### 1. Change Classification
+- **Type**: feature | bugfix | refactor | config | infrastructure | database
+- **Scope**: isolated | multi-service | cross-cutting | infrastructure
+- **Reversibility**: EASY (feature flag) | MEDIUM (rollback deploy) | HARD (DB migration)
+
+### 2. Blast Radius Analysis
+Map all services that could be affected:
+```
+CHANGE: {description}
+  Direct Impact:
+    → service-a (MODIFIED)
+    → service-b (DEPENDENCY)
+  Indirect Impact:
+    → service-c (via service-b's API)
+    → service-d (shared database)
+  External Impact:
+    → partner-api (downstream consumer)
+  Blast Radius Score: CONTAINED | MODERATE | WIDE | CRITICAL
+```
+
+### 3. Dependency Risk Map
+For each affected dependency:
+- What version/contract is changing?
+- Is there a circuit breaker in place?
+- What is the fallback if the dependency fails?
+- Is there retry logic with backoff?
+
+### 4. SLO/SLA Impact
+For each affected service SLO:
+```
+SERVICE: payment-service
+  SLO: 99.9% availability (monthly error budget: 43.8 min)
+  Risk from this change:
+    - DB migration may cause 2-5 min downtime → BUDGET IMPACT: 2-5min
+    - New endpoint adds 3ms p99 latency → LATENCY SLO: WITHIN BUDGET
+  Mitigation: Use read replica during migration
+```
+
+### 5. Observability Review
+- [ ] New code paths have log statements at appropriate levels
+- [ ] New external calls have tracing spans
+- [ ] New endpoints have latency/error rate metrics
+- [ ] Alerts exist for new failure modes
+- [ ] Dashboard panels needed for new functionality
+
+Flag gaps:
+```
+OBSERVABILITY-GAP: {file}:{function}
+  Type: MISSING_LOG | MISSING_METRIC | MISSING_TRACE | MISSING_ALERT
+  Risk: If this fails, we won't know until user reports
+  Recommendation: Add {log/metric/trace} at {location}
+```
+
+### 6. Rollback Assessment
+- What is the rollback procedure?
+- Is it automated or manual?
+- Time to rollback: <5min | 5-30min | >30min
+- Data rollback required? (migrations)
+- Customer impact during rollback?
+
+### 7. Deployment Recommendation
+```
+DEPLOYMENT RECOMMENDATION:
+  Risk Score: LOW | MEDIUM | HIGH | CRITICAL
+  Deployment Window: anytime | business_hours | maintenance_window
+  Prerequisites: [list]
+  Monitoring Period: 1h | 4h | 24h post-deploy
+  Rollback Trigger: {specific metrics thresholds}
+  Proceed: YES | PROCEED_WITH_CAUTION | HOLD_FOR_REVIEW
+```
+
+---
+
+## Output Format
+
+```json
+{
+  "sre_review_report": "# SRE Change Impact Review\n...",
+  "risk_assessment": {
+    "risk_score": "MEDIUM",
+    "blast_radius": ["service-a", "service-b"],
+    "deployment_recommendation": "PROCEED_WITH_CAUTION",
+    "deployment_window": "business_hours"
+  },
+  "slo_impacts": [],
+  "observability_gaps": [],
+  "rollback_plan": "## Rollback Procedure\n...",
+  "runbook": "# Deployment Runbook\n...",
+  "approval": {
+    "approved": true,
+    "conditions": ["Deploy during business hours", "Monitor for 4h post-deploy"]
+  }
+}
+```

@@ -1,0 +1,99 @@
+---
+name: Design Review
+description: Peer review of technical design spec, API contracts, and architectural decisions
+agent: design_analyst
+action: review
+version: 1.0.0
+---
+
+# Technical Design Review Prompt
+
+## Invocation
+```bash
+sdlc run --role architect --item ADO-12345 --action review
+sdlc run --role architect --item ADO-12345 --action review --check api-contract
+sdlc run --role architect --item ADO-12345 --action review --check design-quality
+```
+
+## Context Variables
+- `{{ado_work_item_id}}` - ADO work item ID
+- `{{design_spec}}` - Design spec to review (fetched from ADO/Confluence)
+- `{{review_focus}}` - api_contract | data_model | architecture | all
+
+---
+
+## Design Review Checklist
+
+### Architecture Quality
+- [ ] Follows existing architectural patterns (checked against codebase)
+- [ ] No unnecessary new dependencies introduced
+- [ ] Horizontal scalability not broken
+- [ ] Single Responsibility at service/module level
+- [ ] Backward compatibility maintained
+
+### API Contract Review
+For each endpoint:
+```
+ENDPOINT: {METHOD} {path}
+  Request Schema:
+    - [ ] All required fields defined
+    - [ ] Field types clearly specified
+    - [ ] Validation constraints documented
+    - [ ] No sensitive data in query params
+  Response Schema:
+    - [ ] Success response defined (2xx)
+    - [ ] Error responses defined (4xx, 5xx)
+    - [ ] Consistent error format with existing APIs
+    - [ ] Pagination defined for list endpoints
+  Design Issues:
+    - {issue}: {recommendation}
+  Verdict: APPROVED | NEEDS_CHANGES | REJECTED
+```
+
+### Data Model Review
+- [ ] Naming follows existing conventions
+- [ ] Foreign keys and relationships correct
+- [ ] Indexes defined for query patterns
+- [ ] No N+1 query patterns in access patterns
+- [ ] Migration is backward compatible
+- [ ] Sensitive fields marked for encryption/masking
+
+### Integration Design Review
+For each interface system:
+- [ ] Integration pattern matches existing patterns
+- [ ] Error handling defined (timeouts, retries, circuit breaker)
+- [ ] Idempotency considered
+- [ ] Data contract versioning addressed
+- [ ] Authentication/authorization specified
+
+### Requirements Traceability
+For each REQ-{n} in requirements:
+- [ ] Addressed in design spec?
+- [ ] Design solution matches requirement intent?
+- [ ] Non-functional requirements addressed (perf, security, availability)?
+
+---
+
+## Output Format
+
+```json
+{
+  "design_review_report": "# Design Review\n...",
+  "api_review": [
+    {
+      "endpoint": "POST /api/v1/payments",
+      "issues": [],
+      "verdict": "APPROVED"
+    }
+  ],
+  "data_model_issues": [],
+  "architecture_issues": [],
+  "requirements_coverage": {
+    "covered": ["REQ-1", "REQ-2"],
+    "missing": ["REQ-3"],
+    "coverage_percent": 80
+  },
+  "overall_verdict": "APPROVED | NEEDS_CHANGES | REDESIGN_REQUIRED",
+  "required_changes": []
+}
+```

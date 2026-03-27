@@ -1,0 +1,151 @@
+# SDLC Agent Configuration
+# Claude handles orchestration & planning; GPT handles tool execution
+
+orchestrator:
+  model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+  provider: anthropic
+  max_tokens: 8192
+  temperature: 0.1
+  role: >
+    Primary orchestrator. Reads ADO work items and Confluence docs,
+    plans the SDLC workflow, routes tasks to specialized agents,
+    makes architectural decisions, and synthesizes outputs.
+
+agents:
+  business_analyst:
+    model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+    provider: anthropic
+    max_tokens: 4096
+    temperature: 0.2
+    agent_file: agents/business_analyst.agent
+    skills_file: skills/business_analysis.skills
+    prompt_file: prompts/business_analysis.prompt
+    sub_agent:
+      model: "${SUBAGENT_MODEL:gpt-4.1}"
+      provider: openai
+      tools:
+        - ado_fetch_work_item
+        - confluence_read_page
+        - confluence_search
+
+  design_analyst:
+    model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+    provider: anthropic
+    max_tokens: 6144
+    temperature: 0.15
+    agent_file: agents/design_analyst.agent
+    skills_file: skills/design_analysis.skills
+    prompt_file: prompts/design_analysis.prompt
+    sub_agent:
+      model: "${SUBAGENT_MODEL:gpt-4.1}"
+      provider: openai
+      tools:
+        - confluence_read_page
+        - confluence_read_architecture_docs
+        - code_analyzer_get_structure
+
+  developer:
+    model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+    provider: anthropic
+    max_tokens: 8192
+    temperature: 0.05
+    agent_file: agents/developer.agent
+    skills_file: skills/code_generation.skills
+    prompt_file: prompts/development.prompt
+    sub_agent:
+      model: "${SUBAGENT_MINI_MODEL:gpt-4.1-mini}"
+      provider: openai
+      tools:
+        - git_create_branch
+        - git_read_file
+        - git_list_files
+        - code_analyzer_analyze_file
+        - code_analyzer_find_dependencies
+
+  tester:
+    model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+    provider: anthropic
+    max_tokens: 6144
+    temperature: 0.1
+    agent_file: agents/tester.agent
+    skills_file: skills/testing.skills
+    prompt_file: prompts/testing.prompt
+    sub_agent:
+      model: "${SUBAGENT_MINI_MODEL:gpt-4.1-mini}"
+      provider: openai
+      tools:
+        - git_read_file
+        - ado_create_test_plan
+        - ado_update_work_item
+
+  qa:
+    model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+    provider: anthropic
+    max_tokens: 4096
+    temperature: 0.1
+    agent_file: agents/qa.agent
+    skills_file: skills/qa_review.skills
+    prompt_file: prompts/qa_review.prompt
+    sub_agent:
+      model: "${SUBAGENT_MODEL:gpt-4.1}"
+      provider: openai
+      tools:
+        - git_diff_files
+        - ado_update_work_item
+        - pr_add_comment
+
+  devops:
+    model: "${ORCHESTRATOR_MODEL:claude-sonnet-4-6}"
+    provider: anthropic
+    max_tokens: 4096
+    temperature: 0.05
+    agent_file: agents/devops.agent
+    skills_file: skills/devops_pipeline.skills
+    prompt_file: prompts/devops_pipeline.prompt
+    sub_agent:
+      model: "${SUBAGENT_MINI_MODEL:gpt-4.1-mini}"
+      provider: openai
+      tools:
+        - git_create_pr
+        - git_commit_files
+        - ado_update_work_item
+        - ado_create_pipeline_run
+
+workflow:
+  stages:
+    - name: business_analysis
+      agent: business_analyst
+      required_inputs: [ado_work_item_id]
+      optional_inputs: [confluence_urls, interface_docs]
+      outputs: [requirements_doc, acceptance_criteria]
+
+    - name: design_analysis
+      agent: design_analyst
+      depends_on: [business_analysis]
+      required_inputs: [requirements_doc]
+      optional_inputs: [confluence_urls, solution_intent_url]
+      outputs: [design_spec, api_contracts, data_models]
+
+    - name: development
+      agent: developer
+      depends_on: [design_analysis]
+      required_inputs: [design_spec, target_repo_path]
+      outputs: [modified_files, branch_name, commit_hash]
+
+    - name: testing
+      agent: tester
+      depends_on: [development]
+      required_inputs: [modified_files, acceptance_criteria]
+      outputs: [test_files, test_report]
+
+    - name: qa_review
+      agent: qa
+      depends_on: [testing]
+      required_inputs: [modified_files, test_report]
+      outputs: [review_comments, qa_approval]
+
+    - name: devops
+      agent: devops
+      depends_on: [qa_review]
+      required_inputs: [branch_name, qa_approval]
+      outputs: [pr_url, pipeline_status]

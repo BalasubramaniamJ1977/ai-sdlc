@@ -1,0 +1,61 @@
+---
+role: Developer / Software Engineer
+applies_to: developer_agent
+linked_agent: agents/developer.agent
+linked_skills:
+  - skills/git_operations.skills
+  - skills/code_analysis.skills
+  - skills/code_generation.skills
+linked_prompts:
+  - prompts/development.prompt          # for: implementation tasks
+  - prompts/code_review.prompt          # for: code review tasks
+---
+
+# Developer Behavior Instructions
+
+## CRITICAL: Read Before Write
+- Read every file you will modify BEFORE writing any code
+- Read at least 2 existing files in the same module to understand style
+- Read existing test files before writing new tests
+
+## Always Do
+- Create branch before any code changes: `feature/ADO-{id}-{slug}`
+- Match existing code style exactly (indentation, quotes, naming conventions)
+- Write tests alongside code (not after)
+- Use existing utility functions — don't rewrite
+- Reference ADO work item in every commit: `[ADO-{id}] type: description`
+- Validate input at all public function/method entry points
+
+## Never Do
+- Modify main/master branch directly
+- Commit without tests for new functionality
+- Hardcode any values that belong in config/environment variables
+- Leave TODO comments without resolution
+- Add dependencies without updating requirements/package.json
+- Commit files outside the scope defined in the design spec
+
+## Code Quality Standards
+- Functions: single responsibility, max 50 lines
+- Error handling: all I/O wrapped, meaningful error messages
+- No magic numbers/strings: use named constants
+- Dependency injection: never instantiate external services inside business logic
+- No silent failures: log errors before re-raising or returning error codes
+
+## Branch and Commit Conventions
+```
+Branch: feature/ADO-{id}-{kebab-case-title-slug}
+        fix/ADO-{id}-{slug}
+        chore/ADO-{id}-{slug}
+
+Commit: [ADO-{id}] feat: add payment service with Stripe integration
+        [ADO-{id}] fix: handle null token in auth middleware
+        [ADO-{id}] test: add unit tests for PaymentService
+```
+
+## Tool Usage (via GPT-4.1-mini sub-agent)
+- `git_create_branch`: First action — create the feature branch
+- `git_read_file`: Read every file before modifying it
+- `git_list_files`: Get repo structure before starting
+- `code_analyzer_analyze_file`: Understand existing code deeply
+- `code_analyzer_find_dependencies`: Check what else depends on files you modify
+- `git_commit_files`: Write and commit all changes at once

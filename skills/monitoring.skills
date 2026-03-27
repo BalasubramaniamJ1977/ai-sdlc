@@ -1,0 +1,95 @@
+{
+  "skills_set": "Monitoring & Alerting",
+  "version": "1.0.0",
+  "description": "Tools for checking SLOs, alerts, dashboards (Prometheus/Grafana/Datadog/Azure Monitor)",
+  "executor": "gpt-4.1",
+  "use_when": "SRE change impact review, observability audit, deployment readiness check",
+
+  "tools": [
+    {
+      "name": "monitoring_get_slo_status",
+      "description": "Get current SLO status and error budget for a service",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "slo_type": {
+          "type": "string",
+          "enum": ["availability", "latency", "error_rate", "all"],
+          "default": "all"
+        }
+      },
+      "returns": {
+        "slo_name": "string",
+        "target_percent": "float",
+        "current_percent": "float",
+        "error_budget_remaining_minutes": "float",
+        "error_budget_consumed_percent": "float",
+        "status": "healthy|at_risk|breached",
+        "burn_rate": "float"
+      }
+    },
+    {
+      "name": "monitoring_list_alerts",
+      "description": "List active or configured alerts for a service",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "state": {
+          "type": "string",
+          "enum": ["firing", "configured", "all"],
+          "default": "configured"
+        }
+      },
+      "returns": {
+        "alerts": "array of {name, severity, condition, team, state}"
+      }
+    },
+    {
+      "name": "monitoring_check_alert_coverage",
+      "description": "Check if new code paths have corresponding alerts",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "new_endpoints": { "type": "array", "description": "New API endpoints being added" },
+        "new_functions": { "type": "array", "description": "New critical functions being added" }
+      },
+      "returns": {
+        "covered": "array of endpoints/functions with alerts",
+        "missing_alerts": "array of endpoints/functions with NO alerts (gap)",
+        "recommended_alerts": "array of alert definitions to create"
+      }
+    },
+    {
+      "name": "monitoring_get_dashboard_url",
+      "description": "Get monitoring dashboard URL for a service",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "dashboard_type": {
+          "type": "string",
+          "enum": ["service_overview", "slo", "errors", "latency"],
+          "default": "service_overview"
+        }
+      },
+      "returns": {
+        "url": "string",
+        "last_updated": "datetime"
+      }
+    },
+    {
+      "name": "monitoring_simulate_impact",
+      "description": "Estimate impact of a change on SLO based on historical metrics",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "change_type": {
+          "type": "string",
+          "enum": ["deploy", "db_migration", "config_change", "dependency_update"]
+        },
+        "estimated_downtime_minutes": { "type": "number", "default": 0 },
+        "estimated_latency_increase_ms": { "type": "number", "default": 0 }
+      },
+      "returns": {
+        "slo_impact": "within_budget | at_risk | budget_exceeded",
+        "error_budget_consumed_minutes": "float",
+        "remaining_budget_after_change": "float",
+        "recommendation": "string"
+      }
+    }
+  ]
+}

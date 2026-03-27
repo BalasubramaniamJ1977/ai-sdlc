@@ -1,0 +1,92 @@
+{
+  "skills_set": "Azure DevOps Integration",
+  "version": "1.0.0",
+  "description": "Tools for interacting with Azure DevOps: work items, test plans, pipelines",
+  "executor": "gpt-4.1-mini",
+
+  "tools": [
+    {
+      "name": "ado_fetch_work_item",
+      "description": "Fetch a single ADO work item with all fields, relations, and attachments",
+      "parameters": {
+        "work_item_id": { "type": "integer", "required": true, "description": "ADO work item ID" },
+        "expand_relations": { "type": "boolean", "default": true, "description": "Include linked work items" }
+      },
+      "returns": {
+        "id": "integer",
+        "type": "string",
+        "title": "string",
+        "description": "string",
+        "state": "string",
+        "priority": "integer",
+        "story_points": "float",
+        "acceptance_criteria": "string",
+        "assigned_to": "string",
+        "iteration_path": "string",
+        "area_path": "string",
+        "tags": "array",
+        "relations": "array",
+        "attachments": "array"
+      }
+    },
+    {
+      "name": "ado_get_work_item_children",
+      "description": "Get all child work items recursively",
+      "parameters": {
+        "work_item_id": { "type": "integer", "required": true }
+      },
+      "returns": {
+        "children": "array of work_item objects"
+      }
+    },
+    {
+      "name": "ado_update_work_item",
+      "description": "Update work item state, fields, or add a comment",
+      "parameters": {
+        "work_item_id": { "type": "integer", "required": true },
+        "state": { "type": "string", "enum": ["Active", "In Review", "Done", "Resolved", "Closed"] },
+        "comment": { "type": "string" },
+        "fields": { "type": "object", "description": "Additional field updates" }
+      }
+    },
+    {
+      "name": "ado_create_test_plan",
+      "description": "Create a test plan linked to a work item",
+      "parameters": {
+        "name": { "type": "string", "required": true },
+        "work_item_id": { "type": "integer", "required": true },
+        "area_path": { "type": "string" },
+        "iteration": { "type": "string" }
+      }
+    },
+    {
+      "name": "ado_create_test_case",
+      "description": "Create a test case with steps linked to a test plan",
+      "parameters": {
+        "title": { "type": "string", "required": true },
+        "test_plan_id": { "type": "integer", "required": true },
+        "steps": { "type": "array", "description": "Array of {action, expected_result}" },
+        "linked_work_item_id": { "type": "integer" }
+      }
+    },
+    {
+      "name": "ado_create_pipeline_run",
+      "description": "Trigger an ADO pipeline run on a branch",
+      "parameters": {
+        "pipeline_name": { "type": "string", "required": true },
+        "branch": { "type": "string", "required": true },
+        "variables": { "type": "object" }
+      }
+    },
+    {
+      "name": "ado_link_pr_to_work_item",
+      "description": "Link a pull request to an ADO work item",
+      "parameters": {
+        "work_item_id": { "type": "integer", "required": true },
+        "pr_url": { "type": "string", "required": true },
+        "pr_id": { "type": "integer", "required": true },
+        "repo_id": { "type": "string" }
+      }
+    }
+  ]
+}

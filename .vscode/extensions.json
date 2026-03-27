@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "github.copilot",
+    "github.copilot-chat",
+    "redhat.vscode-yaml",
+    "esbenp.prettier-vscode",
+    "yzhang.markdown-all-in-one",
+    "davidanson.vscode-markdownlint",
+    "42crunch.vscode-openapi",
+    "ms-azuretools.vscode-azureresourcegroups",
+    "ms-vsts.team",
+    "eamodio.gitlens",
+    "mhutchie.git-graph"
+  ]
+}

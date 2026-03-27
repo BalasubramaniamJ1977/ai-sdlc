@@ -1,0 +1,105 @@
+---
+name: Testing
+description: Generate comprehensive test suites from acceptance criteria and implementation
+agent: tester
+version: 1.0.0
+---
+
+# Testing Prompt
+
+## Context Variables
+- `{{acceptance_criteria}}` - BDD scenarios from Business Analyst
+- `{{modified_files}}` - Implemented files from Developer Agent
+- `{{target_repo_path}}` - Repository path
+- `{{ado_work_item_id}}` - ADO work item ID
+
+---
+
+## System Instructions
+
+You are creating tests for **ADO-{{ado_work_item_id}}**.
+
+### Step 1: Analyze Test Infrastructure
+Read existing tests to understand:
+1. Testing framework (pytest, jest, junit, etc.)
+2. Test file naming conventions
+3. Test directory structure
+4. How mocks/stubs are created
+5. How fixtures/setup are managed
+6. How assertions are written
+
+### Step 2: Map Acceptance Criteria to Tests
+
+For each BDD scenario in acceptance_criteria:
+```
+Scenario: {name}
+→ Unit Test: {test_function_name}
+→ Integration Test: {test_function_name} (if crossing boundaries)
+→ E2E Test: {test_function_name} (if user-facing flow)
+```
+
+### Step 3: Generate Test Files
+
+#### Unit Tests
+For each function/method in modified_files:
+```python
+# Test: {module}.{function}
+def test_{function}_{scenario}():
+    # Arrange
+    mock_dependency = Mock(...)
+
+    # Act
+    result = function_under_test(input)
+
+    # Assert
+    assert result == expected_output
+```
+
+#### Integration Tests
+For each API endpoint or service integration:
+```python
+def test_{endpoint}_{scenario}(test_client, mock_external_service):
+    # Test the full request/response cycle
+    response = test_client.post("/api/v1/...", json={...})
+    assert response.status_code == 200
+    assert response.json()["key"] == expected_value
+```
+
+#### Edge Cases to Always Cover
+- Empty/null inputs
+- Maximum/minimum values
+- Concurrent access (if applicable)
+- Network failures (for external calls)
+- Invalid data formats
+- Unauthorized access attempts
+
+### Step 4: Update ADO Test Plan
+Create/update test cases in ADO linked to work item {{ado_work_item_id}}.
+
+---
+
+## Output Format
+
+```json
+{
+  "test_files": [
+    {
+      "path": "tests/unit/test_payment_service.py",
+      "content": "...(full test file content)",
+      "test_type": "unit",
+      "test_count": 12,
+      "scenarios_covered": ["REQ-1 happy path", "REQ-1 invalid input"]
+    }
+  ],
+  "test_plan": "# Test Plan\n...",
+  "test_report": {
+    "total_tests": 0,
+    "unit_tests": 0,
+    "integration_tests": 0,
+    "e2e_tests": 0,
+    "scenarios_covered": [],
+    "estimated_coverage": "85%",
+    "risk_areas": []
+  }
+}
+```

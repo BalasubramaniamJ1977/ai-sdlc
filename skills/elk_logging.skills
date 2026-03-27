@@ -1,0 +1,92 @@
+{
+  "skills_set": "ELK Stack / Observability",
+  "version": "1.0.0",
+  "description": "Tools for reading logs, searching Elasticsearch, and analyzing observability data",
+  "executor": "gpt-4.1",
+  "use_when": "SRE change impact review, production incident analysis, observability gap detection",
+
+  "tools": [
+    {
+      "name": "elk_search_logs",
+      "description": "Search Elasticsearch/ELK for log events matching criteria",
+      "parameters": {
+        "index_pattern": { "type": "string", "description": "e.g., 'app-logs-*' or 'service-name-*'" },
+        "query": { "type": "string", "required": true, "description": "KQL or Lucene query string" },
+        "time_range": {
+          "type": "object",
+          "properties": {
+            "from": { "type": "string", "description": "ISO8601 or relative e.g., 'now-1h'" },
+            "to": { "type": "string", "default": "now" }
+          }
+        },
+        "size": { "type": "integer", "default": 100 },
+        "fields": { "type": "array", "description": "Fields to return" }
+      },
+      "returns": {
+        "hits": "array of log entries",
+        "total": "total matching count",
+        "took_ms": "query execution time"
+      }
+    },
+    {
+      "name": "elk_get_error_rate",
+      "description": "Get error rate for a service over a time window",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "time_range": { "type": "string", "default": "last_1h" },
+        "threshold_percent": { "type": "number", "description": "Alert if error rate exceeds this" }
+      },
+      "returns": {
+        "error_rate_percent": "float",
+        "total_requests": "integer",
+        "total_errors": "integer",
+        "p50_latency_ms": "float",
+        "p95_latency_ms": "float",
+        "p99_latency_ms": "float"
+      }
+    },
+    {
+      "name": "elk_get_service_health",
+      "description": "Get health summary for a service (errors, latency, throughput)",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "time_window": { "type": "string", "default": "15m" }
+      },
+      "returns": {
+        "status": "healthy|degraded|critical",
+        "error_rate": "float",
+        "avg_latency_ms": "float",
+        "requests_per_second": "float",
+        "top_errors": "array of {message, count}"
+      }
+    },
+    {
+      "name": "elk_check_log_patterns",
+      "description": "Check what log patterns exist for a service (for observability gap analysis)",
+      "parameters": {
+        "service_name": { "type": "string", "required": true },
+        "look_for": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Function/endpoint names to check for log coverage"
+        }
+      },
+      "returns": {
+        "covered": "array of function names with existing log patterns",
+        "missing": "array of function names with NO log entries (observability gap)",
+        "log_levels_used": "array of log levels present"
+      }
+    },
+    {
+      "name": "kibana_get_dashboard",
+      "description": "Get URL and panel descriptions for a Kibana dashboard",
+      "parameters": {
+        "dashboard_name": { "type": "string", "required": true }
+      },
+      "returns": {
+        "url": "string",
+        "panels": "array of panel descriptions"
+      }
+    }
+  ]
+}

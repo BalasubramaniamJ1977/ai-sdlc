@@ -1,0 +1,66 @@
+{
+  "skills_set": "Confluence Documentation Reader",
+  "version": "1.0.0",
+  "description": "Tools for reading and searching Confluence documentation",
+  "executor": "gpt-4.1",
+
+  "tools": [
+    {
+      "name": "confluence_read_page",
+      "description": "Read a Confluence page by URL or page ID, returns structured content",
+      "parameters": {
+        "url": { "type": "string", "description": "Full Confluence page URL" },
+        "page_id": { "type": "string", "description": "Confluence page ID (alternative to URL)" },
+        "include_children": { "type": "boolean", "default": false }
+      },
+      "returns": {
+        "title": "string",
+        "content_markdown": "string",
+        "metadata": {
+          "space": "string",
+          "last_modified": "datetime",
+          "author": "string",
+          "labels": "array"
+        }
+      }
+    },
+    {
+      "name": "confluence_search",
+      "description": "Full-text search across a Confluence space",
+      "parameters": {
+        "query": { "type": "string", "required": true },
+        "space_key": { "type": "string", "description": "Limit to specific space" },
+        "max_results": { "type": "integer", "default": 10 }
+      },
+      "returns": {
+        "results": "array of {title, url, excerpt, space, last_modified}"
+      }
+    },
+    {
+      "name": "confluence_get_children",
+      "description": "Get child pages of a Confluence page",
+      "parameters": {
+        "url": { "type": "string", "required": true },
+        "depth": { "type": "integer", "default": 1 }
+      },
+      "returns": {
+        "children": "array of {title, url, page_id}"
+      }
+    },
+    {
+      "name": "confluence_read_architecture_docs",
+      "description": "Read architecture and solution intent pages for a given system",
+      "parameters": {
+        "system_name": { "type": "string", "description": "System/component name to find docs for" },
+        "doc_type": {
+          "type": "string",
+          "enum": ["solution_intent", "architecture", "api_docs", "data_model", "integration"],
+          "description": "Type of documentation to find"
+        }
+      },
+      "returns": {
+        "pages": "array of page content objects"
+      }
+    }
+  ]
+}

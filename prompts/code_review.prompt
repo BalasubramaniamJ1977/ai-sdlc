@@ -1,0 +1,103 @@
+---
+name: Code Review
+description: Perform peer code review against design spec, requirements, and coding standards
+agent: developer
+action: review
+version: 1.0.0
+---
+
+# Code Review Prompt
+
+## Invocation
+```bash
+sdlc run --role dev --item ADO-12345 --action review
+sdlc run --role dev --item ADO-12345 --action review --branch feature/ADO-12345-...
+sdlc run --role dev --item ADO-12345 --action review --check logic-correctness
+```
+
+## Context Variables
+- `{{ado_work_item_id}}` - ADO work item ID
+- `{{branch_name}}` - Branch to review
+- `{{design_specification}}` - Design spec to check implementation against
+- `{{review_focus}}` - logic | patterns | tests | full
+
+---
+
+## Code Review Areas
+
+### 1. Implementation Correctness
+For each changed file:
+- Does the implementation match the design spec intent?
+- Are all required functions/methods implemented?
+- Are edge cases handled as specified in design?
+- Are error conditions handled correctly?
+- Are there any logical bugs (off-by-one, null deref, race conditions)?
+
+Flag each bug:
+```
+BUG: {file}:{line}
+  Type: LogicError | NullDeref | RaceCondition | OffByOne | IncorrectBehavior
+  Description: {clear description}
+  Current Code: `{snippet}`
+  Expected Behavior: {what it should do}
+  Fix Suggestion: `{corrected code}`
+```
+
+### 2. Code Quality
+- [ ] Functions are focused (SRP) — flag functions >50 lines
+- [ ] Variable and function names are descriptive
+- [ ] No magic numbers/strings (use constants)
+- [ ] No dead code or commented-out blocks
+- [ ] No copy-paste duplication (DRY)
+- [ ] Consistent with existing codebase style
+
+### 3. Error Handling
+- [ ] All external I/O (network, DB, file) has error handling
+- [ ] Errors have meaningful messages including context
+- [ ] No silent failures (empty catch blocks)
+- [ ] Error propagation is correct (re-raise vs handle)
+- [ ] User-facing errors don't expose internal details
+
+### 4. Design Patterns Compliance
+- [ ] Follows dependency injection patterns used in the codebase
+- [ ] Consistent abstraction layers (no business logic in controllers)
+- [ ] Repository/service pattern respected
+- [ ] No unexpected framework bypasses
+
+### 5. Test Review
+- [ ] Test names clearly describe what is being tested
+- [ ] Tests are independent (no shared mutable state)
+- [ ] All dependencies are properly mocked
+- [ ] Coverage includes happy path + error cases + edge cases
+- [ ] No logic in test assertions (test should be obvious pass/fail)
+
+### 6. Performance Concerns
+- [ ] No N+1 queries
+- [ ] No blocking operations in async code
+- [ ] Large data operations are paginated or streamed
+- [ ] No unnecessary object creation in hot paths
+
+---
+
+## Output Format
+
+```json
+{
+  "code_review_report": "# Code Review\n...",
+  "bugs": [
+    {
+      "severity": "CRITICAL|HIGH|MEDIUM|LOW",
+      "file": "...",
+      "line": 42,
+      "type": "LogicError",
+      "description": "...",
+      "fix": "..."
+    }
+  ],
+  "quality_issues": [],
+  "test_gaps": [],
+  "performance_issues": [],
+  "overall_verdict": "APPROVED | NEEDS_MINOR_CHANGES | NEEDS_MAJOR_CHANGES | REJECTED",
+  "approval_blocked_by": []
+}
+```

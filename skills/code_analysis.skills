@@ -1,0 +1,93 @@
+{
+  "skills_set": "Code Analysis",
+  "version": "1.0.0",
+  "description": "Tools for understanding repository structure, patterns, and code relationships",
+  "executor": "gpt-4.1",
+
+  "tools": [
+    {
+      "name": "code_analyzer_get_structure",
+      "description": "Get high-level structure of a repository (dirs, main files, detected language/framework)",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "depth": { "type": "integer", "default": 3 }
+      },
+      "returns": {
+        "language": "string",
+        "framework": "string",
+        "structure": "tree of directories and key files",
+        "entry_points": "array",
+        "config_files": "array",
+        "test_directories": "array"
+      }
+    },
+    {
+      "name": "code_analyzer_analyze_file",
+      "description": "Deep analysis of a single file: classes, functions, imports, patterns",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "file_path": { "type": "string", "required": true }
+      },
+      "returns": {
+        "language": "string",
+        "imports": "array",
+        "classes": "array of {name, methods, base_classes}",
+        "functions": "array of {name, params, return_type, lines}",
+        "patterns_detected": "array",
+        "complexity_score": "integer"
+      }
+    },
+    {
+      "name": "code_analyzer_find_by_pattern",
+      "description": "Find files or code blocks matching a pattern (regex or semantic)",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "pattern": { "type": "string", "required": true },
+        "pattern_type": {
+          "type": "string",
+          "enum": ["regex", "glob", "semantic"],
+          "default": "glob"
+        },
+        "file_extensions": { "type": "array" }
+      },
+      "returns": {
+        "matches": "array of {file_path, line_number, content}"
+      }
+    },
+    {
+      "name": "code_analyzer_find_dependencies",
+      "description": "Find all files that import or depend on a given module/file",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "target_module": { "type": "string", "required": true, "description": "Module name or file path" }
+      },
+      "returns": {
+        "dependents": "array of file paths that import target_module",
+        "dependency_tree": "nested dependency structure"
+      }
+    },
+    {
+      "name": "code_analyzer_get_api_surface",
+      "description": "Extract all API endpoints from the codebase",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "framework": { "type": "string", "description": "e.g. fastapi, express, spring, django" }
+      },
+      "returns": {
+        "endpoints": "array of {method, path, handler, file, line}"
+      }
+    },
+    {
+      "name": "code_analyzer_get_db_schema",
+      "description": "Extract database models/schema from ORM definitions",
+      "parameters": {
+        "repo_path": { "type": "string", "required": true },
+        "orm_type": { "type": "string", "description": "e.g. sqlalchemy, typeorm, hibernate" }
+      },
+      "returns": {
+        "models": "array of {name, table, columns, relationships}",
+        "migrations": "array of migration files"
+      }
+    }
+  ]
+}

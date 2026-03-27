@@ -1,0 +1,85 @@
+{
+  "skills_set": "Apache Kafka / Event Streaming",
+  "version": "1.0.0",
+  "description": "Tools for Kafka topic management, schema registry, consumer lag, and event contract analysis",
+  "executor": "gpt-4.1",
+  "use_when": "Design analysis for event-driven systems, SRE change impact, developer event schema review",
+
+  "tools": [
+    {
+      "name": "kafka_list_topics",
+      "description": "List all Kafka topics with their configuration",
+      "parameters": {
+        "prefix": { "type": "string", "description": "Filter topics by prefix" },
+        "include_internal": { "type": "boolean", "default": false }
+      },
+      "returns": {
+        "topics": "array of {name, partitions, replication_factor, retention_ms, consumers}"
+      }
+    },
+    {
+      "name": "kafka_get_topic_consumers",
+      "description": "Get all consumer groups subscribed to a topic",
+      "parameters": {
+        "topic_name": { "type": "string", "required": true }
+      },
+      "returns": {
+        "consumers": "array of {group_id, service, lag, status}"
+      }
+    },
+    {
+      "name": "kafka_get_schema",
+      "description": "Fetch event schema from Schema Registry for a topic",
+      "parameters": {
+        "topic_name": { "type": "string", "required": true },
+        "version": { "type": "string", "default": "latest" }
+      },
+      "returns": {
+        "schema_id": "integer",
+        "version": "integer",
+        "schema": "Avro/JSON Schema definition",
+        "compatibility": "BACKWARD | FORWARD | FULL | NONE"
+      }
+    },
+    {
+      "name": "kafka_check_schema_compatibility",
+      "description": "Check if a proposed schema change is compatible with existing consumers",
+      "parameters": {
+        "topic_name": { "type": "string", "required": true },
+        "proposed_schema": { "type": "object", "required": true, "description": "New schema definition" }
+      },
+      "returns": {
+        "compatible": "boolean",
+        "compatibility_level": "BACKWARD | FORWARD | FULL | NONE",
+        "breaking_changes": "array of breaking field changes",
+        "affected_consumers": "array of consumer services that would break"
+      }
+    },
+    {
+      "name": "kafka_get_consumer_lag",
+      "description": "Get consumer group lag for a topic (for SRE monitoring)",
+      "parameters": {
+        "topic_name": { "type": "string", "required": true },
+        "consumer_group": { "type": "string" }
+      },
+      "returns": {
+        "total_lag": "integer",
+        "partition_lags": "array of {partition, offset, lag}",
+        "estimated_catch_up_minutes": "float"
+      }
+    },
+    {
+      "name": "kafka_find_event_usages",
+      "description": "Find all services that produce or consume a specific event type",
+      "parameters": {
+        "event_type": { "type": "string", "required": true },
+        "search_repo": { "type": "boolean", "default": true }
+      },
+      "returns": {
+        "producers": "array of {service, file, topic}",
+        "consumers": "array of {service, file, consumer_group}",
+        "impact_if_schema_changes": "array of affected services"
+      }
+    }
+  ]
+}

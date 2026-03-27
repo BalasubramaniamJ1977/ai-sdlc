@@ -1,0 +1,62 @@
+{
+  "// SDLC Agent Settings": "",
+
+  "github.copilot.enable": {
+    "*": true
+  },
+
+  "github.copilot.chat.localeOverride": "en",
+
+  "github.copilot.chat.agent.thinkingTool": true,
+
+  "github.copilot.renameSuggestions.triggerAutomatically": true,
+
+  "// Custom instructions are loaded from .github/copilot-instructions.md": "",
+
+  "files.associations": {
+    "*.agent": "json",
+    "*.skills": "json",
+    "*.prompt": "markdown",
+    "*.instructions": "yaml"
+  },
+
+  "editor.quickSuggestions": {
+    "strings": true
+  },
+
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.wordWrap": "on"
+  },
+
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "*.agent": "${capture}.skills, ${capture}.prompt, ${capture}.instructions",
+    ".github/copilot-instructions.md": ".github/prompts/*.prompt.md"
+  },
+
+  "// Task keyboard shortcuts for agent quick-launch": "",
+  "workbench.colorCustomizations": {
+    "statusBar.background": "#0078D4",
+    "statusBar.foreground": "#FFFFFF"
+  },
+
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/dist": true
+  },
+
+  "editor.formatOnSave": true,
+  "editor.rulers": [100]
+}
