@@ -291,3 +291,5 @@ To add a new role or skill:
 
 ## License
 MIT — use freely, adapt to your team's needs.
+#   a i - s d l c  
+ 
